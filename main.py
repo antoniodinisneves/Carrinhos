@@ -5,6 +5,8 @@ from pathlib import Path
 from car import Car
 from model import make_weights
 import model
+from background_creator import guardar_pista 
+import background_creator
 
 pygame.init()
 
@@ -31,6 +33,9 @@ score = 0
 running = True
 start_time = pygame.time.get_ticks()
 
+guardar_pista(coordinates, screen, "gay.png")
+BG = pygame.image.load("gay.png")
+
 while running:
     dt = clock.tick(60) / 1000
 
@@ -53,18 +58,19 @@ while running:
 
     car.update(keys, dt)
 
-    screen.fill((255, 255, 255))
+    screen.blit(BG, (0,0))
+    # screen.fill((255, 255, 255))
 
-    # if car.check_collision(coordinates):
-    #     running = False
-    #     score-=10
-    #     break
+    if car.check_collision(coordinates):
+        running = False
+        score-=10
+        break
 
-    for x, y in coordinates:
-        pygame.draw.circle(screen, (255, 0, 0), (x, y), 55)
+    # for x, y in coordinates:
+    #     pygame.draw.circle(screen, (255, 0, 0), (x, y), 55)
 
-    for x, y in coordinates:
-        pygame.draw.circle(screen, (0, 0, 0), (x, y), 50)
+    # for x, y in coordinates:
+    #     pygame.draw.circle(screen, (0, 0, 0), (x, y), 50)
 
 
     for point in score_points[:]:
@@ -79,12 +85,12 @@ while running:
                 running = False
                 break
 
-    # sensors = car.get_sensors(coordinates)
-    # if pygame.time.get_ticks() % 1000 < 17:
-    #     print(sensors)
+    sensors = car.get_sensors(coordinates)
+    if pygame.time.get_ticks() % 1000 < 17:
+        print(sensors)
 
 
-    # car.draw_sensors(screen, sensors)
+    car.draw_sensors(screen, sensors)
     car.draw_velocity(screen)
     car.draw(screen)
 
