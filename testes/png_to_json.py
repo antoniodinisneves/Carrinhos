@@ -5,7 +5,7 @@ import json
 lista_testes = ["1_reta.png"]
 
 with open("testes/data.json", "w", encoding="utf-8") as f:
-    f.write("[\n")
+    data_list = []
 
     for i in range(len(lista_testes)):
         img = cv.imread(f"testes/testes_png/{lista_testes[i]}", 0)
@@ -15,16 +15,10 @@ with open("testes/data.json", "w", encoding="utf-8") as f:
 
         data = {
             "nome_teste": lista_testes[i],
-            "pontos": coordinates
+            "pontos": coordinates,
+            "score": coordinates[::20]
         }
 
-        if i > 0:
-            f.write(",\n")
+        data_list.append(data)
 
-        f.write("  {\n")
-        f.write(f'    "nome_teste": {json.dumps(data["nome_teste"])},\n')
-        f.write(f'    "pontos": {json.dumps(data["pontos"], separators=(",", ":"))}\n')
-        f.write("  }")
-
-        f.write("\n]")
-        f.write('\n')
+    json.dump(data_list, f, separators=(",", ":"))

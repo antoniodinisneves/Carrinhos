@@ -17,10 +17,15 @@ def convert_map(png_path, bin_path):
                 if r < 128 and g < 128 and b < 128:
                     coordinates.append((x, y))
 
+    score = coordinates[::20]
+
     with open(bin_path, "wb") as f:
-        f.write(struct.pack("<III", width, height, len(coordinates)))
+        f.write(struct.pack("<IIII", width, height, len(coordinates), len(score)))
 
         for x, y in coordinates:
+            f.write(struct.pack("<II", x, y))
+
+        for x, y in score:
             f.write(struct.pack("<II", x, y))
 
 
