@@ -17,6 +17,7 @@ class Car:
         self.drag = 1
         self.max_speed = 500
         self.max_steering = 1
+        self.steering_deaceleration = 1
 
         self.velocity_angle = theta
         self.drift = 0
@@ -28,17 +29,19 @@ class Car:
         acceleration = 1 + self.acceleration / (1 + (self.speed / self.speed_scale)**2)
 
         if keys[pygame.K_w]:
-            self.speed += acceleration * dt
+            self.speed += acceleration * dt / 2.63
         if keys[pygame.K_s]:
-            self.speed -= acceleration * dt
+            self.speed -= acceleration * dt / 2.63
 
         self.speed -= self.drag * self.speed * dt
 
         self.speed = max(-self.max_speed, min(self.speed, self.max_speed))
 
         if keys[pygame.K_a]:
+            self.speed = self.speed - min(200,self.speed*self.steering_deaceleration*dt)
             self.steering = -self.max_steering
         elif keys[pygame.K_d]:
+            self.speed = self.speed - min(200,self.speed*self.steering_deaceleration*dt)
             self.steering = self.max_steering
         else:
             self.steering = 0
@@ -141,3 +144,8 @@ class Car:
                 screen, (0, 0, 255),
                 (self.x, self.y), (x, y), 2
             )
+
+    def draw_velocity(self,screen):
+        FONT = pygame.font.SysFont("comicsans", 40)
+        velocity_text = FONT.render(f"{round(self.speed,2)} m/s" , 1 , (0,0,0))
+        screen.blit(velocity_text,(500,500))

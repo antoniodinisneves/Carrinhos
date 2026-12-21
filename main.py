@@ -8,7 +8,7 @@ import model
 
 pygame.init()
 
-bin_path = Path(__file__).resolve().parent / "testes" / "testes_bin" / "1_reta.bin"
+bin_path = Path(__file__).resolve().parent / "testes" / "testes_bin" / "circulo.bin"
 
 with open(bin_path, "rb") as f:
     width_map, height_map, count, score_count = struct.unpack("<IIII", f.read(16))
@@ -19,9 +19,11 @@ screen = pygame.display.set_mode((width_map, height_map))
 clock = pygame.time.Clock()
 font = pygame.font.SysFont(None, 36)
 
+pygame.display.set_caption("Velozes e Gostosos")
+
 car = Car(coordinates[0][0], coordinates[0][1], 15, 30)
 
-model_mode = True
+model_mode = False
 if model_mode:
     weights_relu, weights_sigmoid, bias_sigmoid, bias_relu = make_weights()
 
@@ -33,7 +35,7 @@ while running:
     dt = clock.tick(60) / 1000
 
     for event in pygame.event.get():
-        if event.type == pygame.QUIT:
+        if event.type == pygame.QUIT or event.type == pygame.K_F4:
             running = False
 
     if model_mode:
@@ -53,10 +55,10 @@ while running:
 
     screen.fill((255, 255, 255))
 
-    if car.check_collision(coordinates):
-        running = False
-        score-=10
-        break
+    # if car.check_collision(coordinates):
+    #     running = False
+    #     score-=10
+    #     break
 
     for x, y in coordinates:
         pygame.draw.circle(screen, (255, 0, 0), (x, y), 55)
@@ -77,12 +79,13 @@ while running:
                 running = False
                 break
 
-    sensors = car.get_sensors(coordinates)
-    if pygame.time.get_ticks() % 1000 < 17:
-        print(sensors)
+    # sensors = car.get_sensors(coordinates)
+    # if pygame.time.get_ticks() % 1000 < 17:
+    #     print(sensors)
 
 
-    car.draw_sensors(screen, sensors)
+    # car.draw_sensors(screen, sensors)
+    car.draw_velocity(screen)
     car.draw(screen)
 
     pygame.display.flip()
