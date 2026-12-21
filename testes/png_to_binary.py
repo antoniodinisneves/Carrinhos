@@ -1,26 +1,71 @@
 from PIL import Image
+from skimage.morphology import skeletonize
+import numpy as np
 import struct
 from pathlib import Path
+
 
 def convert_map(png_path, bin_path):
     with Image.open(png_path) as image:
         image = image.convert("RGB")
         width, height = image.size
-        pixels = image.load()
+        pixels = np.array(image)
 
-        coordinates = []
+    coordinates = [
+        (x, y)
+        for y in range(height)
+        for x in range(width)
+        if all(pixels[y, x] < 128)
+    ]
 
-        for y in range(height):
-            for x in range(width):
-                r, g, b = pixels[x, y]
+    skeleton = skeletonize(
+        np.all(pixels < 128, axis=2)
+    )
 
-                if r < 128 and g < 128 and b < 128:
-                    coordinates.append((x, y))
+    points = {
+        (x, y)
+        for y, x in np.argwhere(skeleton)
+    }
 
-    score = coordinates[::20]
+    def neighbours(p):
+        x, y = p
+        return [
+            (x + dx, y + dy)
+            for dx in (-1, 0, 1)
+            for dy in (-1, 0, 1)
+            if (dx or dy) and (x + dx, y + dy) in points
+        ]
+
+    endpoints = [p for p in points if len(neighbours(p)) == 1]
+
+    start = min(
+        endpoints or list(points),
+        key=lambda p: p[0]**2 + p[1]**2
+    )
+
+    ordered = [start]
+    visited = {start}
+    current = start
+
+    while True:
+        candidates = [
+            p for p in neighbours(current)
+            if p not in visited
+        ]
+
+        if not candidates:
+            break
+
+        current = candidates[0]
+        ordered.append(current)
+        visited.add(current)
+
+    score = ordered[::20]
 
     with open(bin_path, "wb") as f:
-        f.write(struct.pack("<IIII", width, height, len(coordinates), len(score)))
+        f.write(struct.pack(
+            "<IIII", width, height, len(coordinates), len(score)
+        ))
 
         for x, y in coordinates:
             f.write(struct.pack("<II", x, y))
