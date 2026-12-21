@@ -148,4 +148,4 @@ class Car:
     def draw_velocity(self,screen):
         FONT = pygame.font.SysFont("comicsans", 40)
         velocity_text = FONT.render(f"{round(self.speed,2)} m/s" , 1 , (0,0,0))
-        screen.blit(velocity_text,(500,500))
+        screen.blit(velocity_text,(1000,10))

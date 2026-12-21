@@ -6,11 +6,10 @@ from car import Car
 from model import make_weights
 import model
 from background_creator import guardar_pista 
-import background_creator
 
 pygame.init()
-
-bin_path = Path(__file__).resolve().parent / "testes" / "testes_bin" / "circulo.bin"
+map_file = "curva_simples.png"
+bin_path = Path(__file__).resolve().parent / "testes" / "testes_bin" / "curva_simples.bin"
 
 with open(bin_path, "rb") as f:
     width_map, height_map, count, score_count = struct.unpack("<IIII", f.read(16))
@@ -33,8 +32,7 @@ score = 0
 running = True
 start_time = pygame.time.get_ticks()
 
-guardar_pista(coordinates, screen, "gay.png")
-BG = pygame.image.load("gay.png")
+BG = guardar_pista(coordinates, screen, map_file)
 
 while running:
     dt = clock.tick(60) / 1000
@@ -59,18 +57,12 @@ while running:
     car.update(keys, dt)
 
     screen.blit(BG, (0,0))
-    # screen.fill((255, 255, 255))
 
     if car.check_collision(coordinates):
         running = False
         score-=10
         break
 
-    # for x, y in coordinates:
-    #     pygame.draw.circle(screen, (255, 0, 0), (x, y), 55)
-
-    # for x, y in coordinates:
-    #     pygame.draw.circle(screen, (0, 0, 0), (x, y), 50)
 
 
     for point in score_points[:]:
