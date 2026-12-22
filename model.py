@@ -1,23 +1,25 @@
 import pygame
-from math import exp
+from math import exp, pi, cos, sin
 import random
 
-def perceptron_relu(theta, speed, steering, drift, velocity_angle, s0, s1, s2, s3, s4, s5, s6, s7, s8, weights, bias):
+def perceptron_relu(cos_theta, sin_theta, speed, steering, drift, cos_velocity_angle, sin_velocity_angle , s0, s1, s2, s3, s4, s5, s6, s7, s8, weights, bias):
     perceptron_output = sum([
-        theta * weights[0],
-        speed * weights[1],
-        steering * weights[2],
-        drift * weights[3],
-        velocity_angle * weights[4],
-        s0 * weights[5],
-        s1 * weights[6],
-        s2 * weights[7],
-        s3 * weights[8],
-        s4 * weights[9],
-        s5 * weights[10],
-        s6 * weights[11],
-        s7 * weights[12],
-        s8 * weights[13],
+        cos_theta * weights[0],
+        sin_theta * weights[1],
+        speed * weights[2],
+        steering * weights[3],
+        drift * weights[4],
+        cos_velocity_angle * weights[5],
+        sin_velocity_angle * weights[6],
+        s0 * weights[7],
+        s1 * weights[8],
+        s2 * weights[9],
+        s3 * weights[10],
+        s4 * weights[11],
+        s5 * weights[12],
+        s6 * weights[13],
+        s7 * weights[14],
+        s8 * weights[15],
         ])
 
     perceptron_output += bias
@@ -45,7 +47,7 @@ def make_weights():
 
     for j in range(num_relu):
         weights_relu.append([])
-        for _ in range(14):
+        for _ in range(16):
             weights_relu[j].append(random.uniform(-1,1))
 
     for k in range(num_sigmoid):
@@ -58,16 +60,19 @@ def make_weights():
     
     return weights_relu, weights_sigmoid, bias_sigmoid, bias_relu
 
-def get_keys(state, weights_relu, weights_sigmoid, bias_sigmoid, bias_relu):
+def get_keys(state, weights_relu, weights_sigmoid, bias_sigmoid, bias_relu, max_speed, max_steering):
     relu_values = []
     sigmoid_values = []
 
 
-    inputs = [state["theta"],
-        state["speed"],
-        state["steering"],
+    inputs = [
+        cos(state["theta"]),
+        sin(state["theta"]),
+        state["speed"] / max_speed,
+        state["steering"] / max_steering,
         state["drift"],
-        state["velocity_angle"],
+        cos(state["velocity_angle"]),
+        sin(state["velocity_angle"]),
         *[s / 1050 for s in state["sensors"]],
         ]
 
